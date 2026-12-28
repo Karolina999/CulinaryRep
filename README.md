@@ -6,7 +6,7 @@ The web application is in a separate repository: [culinary-front](https://github
 
 ## Features
 
-- Endpoints for recipes, meal plans, shopping lists, favourite recipes and reviews
+- Endpoints for recipes, meal plans, shopping lists, favorite recipes and reviews
 - Login with JWT tokens and passwords hashed with BCrypt
 - Recipe ratings calculated from user reviews
 - Interactive documentation in Swagger
