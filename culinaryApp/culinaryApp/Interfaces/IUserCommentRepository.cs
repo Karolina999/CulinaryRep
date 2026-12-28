@@ -12,6 +12,7 @@ namespace culinaryApp.Interfaces
         bool UpdateUserComment(UserComment userComment);
         bool DeleteUserComment(UserComment userComment);
         bool DeleteUserComments(ICollection<UserComment> userComments);
+        int GetOwnerId(int userCommentId);
         bool Save();
     }
 }

@@ -3,6 +3,8 @@ using culinaryApp.Models;
 using culinaryApp.Interfaces;
 using AutoMapper;
 using culinaryApp.Dto;
+using culinaryApp.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace culinaryApp.Controllers
 {
@@ -51,6 +53,7 @@ namespace culinaryApp.Controllers
             return Ok(product);
         }
 
+        [Authorize]
         [HttpPost]
         [ProducesResponseType(204)]
         [ProducesResponseType(400)]
@@ -58,6 +61,9 @@ namespace culinaryApp.Controllers
         {
             if (productFromRecipeCreate == null)
                 return BadRequest(ModelState);
+
+            if (_recipeRepository.GetRecipe(recipeId)?.OwnerId != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -77,6 +83,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpPut("{productFromRecipeId}/{ingredientId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -91,6 +98,9 @@ namespace culinaryApp.Controllers
 
             if (!_productRepository.ProductExists(productFromRecipeId))
                 return NotFound();
+
+            if (_productRepository.GetOwnerId(productFromRecipeId) != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest();
@@ -107,6 +117,7 @@ namespace culinaryApp.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{productFromRecipeId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -117,6 +128,9 @@ namespace culinaryApp.Controllers
                 return NotFound();
 
             var productToDelete = _productRepository.GetProduct(productFromRecipeId);
+
+            if (_productRepository.GetOwnerId(productFromRecipeId) != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);

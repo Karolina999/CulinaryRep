@@ -47,7 +47,8 @@ namespace culinaryApp.Helper
             CreateMap<UserComment, UserCommentDto>();
             CreateMap<UserCommentDto, UserComment>();
 
-            CreateMap<User, UserDto>();
+            CreateMap<User, UserDto>()
+                .ForMember(x => x.Password, o => o.Ignore());
             CreateMap<UserDto, User>();
 
             CreateMap<WatchedRecipe, WatchedRecipeDto>();

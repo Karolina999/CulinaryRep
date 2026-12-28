@@ -25,6 +25,7 @@ The web application is in a separate repository: [culinary-front](https://github
 - **Code first.** The database is described with C# classes. Entity Framework Core creates the tables and saves every change as a migration.
 - **Separate API models.** AutoMapper turns database models into DTOs, so the shape of the API does not depend on the shape of the tables.
 - **Login.** `POST /api/User/SignIn` returns a token in the `jwt` header. It is valid for seven days and is sent back as `Authorization: Bearer <token>`.
+- **Access.** Reading recipes is public. Changing data requires signing in, and recipes, plans, shopping lists and reviews can be changed only by their owner.
 
 ## Database
 
@@ -62,7 +63,7 @@ dotnet run
 
 The API starts at `https://localhost:7193`, the address used by the web application. Swagger is at https://localhost:7193/swagger.
 
-A new database is empty. Add ingredients first, for example in Swagger, because recipes, plans and shopping lists are built from them.
+A new database is empty. Add ingredients first, because recipes, plans and shopping lists are built from them. In Swagger, create an account with `POST /api/User`, sign in with `POST /api/User/SignIn`, paste the token from the `jwt` header into Authorize and use `POST /api/Ingredient`.
 
 ## Structure
 

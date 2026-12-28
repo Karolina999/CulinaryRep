@@ -4,6 +4,7 @@ using culinaryApp.Interfaces;
 using AutoMapper;
 using culinaryApp.Dto;
 using Microsoft.AspNetCore.Authorization;
+using culinaryApp.Authentication;
 
 namespace culinaryApp.Controllers
 {
@@ -121,7 +122,7 @@ namespace culinaryApp.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var planner = _plannerRepository.GetPlanners().Where(x => x.Date == plannerCreate.Date).FirstOrDefault();
+            var planner = _plannerRepository.GetUserPlanner(userId, plannerCreate.Date);
 
             if (planner != null)
             {
@@ -143,6 +144,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpPut("{plannerId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -158,10 +160,14 @@ namespace culinaryApp.Controllers
             if (!_plannerRepository.PlannerExists(plannerId))
                 return NotFound();
 
+            if (_plannerRepository.GetOwnerId(plannerId) != User.GetId())
+                return Forbid();
+
             if (!ModelState.IsValid)
                 return BadRequest();
 
             var plannerMap = _mapper.Map<Planner>(updatePlanner);
+            plannerMap.UserId = User.GetId();
 
             if (!_plannerRepository.UpdatePlanner(plannerMap))
             {

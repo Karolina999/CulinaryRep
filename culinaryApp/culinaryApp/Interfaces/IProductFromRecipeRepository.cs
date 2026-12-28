@@ -13,6 +13,7 @@ namespace culinaryApp.Interfaces
         bool UpdateProductFromRecipe(ProductFromRecipe productFromRecipe);
         bool DeleteProductFromRecipe(ProductFromRecipe productFromRecipe);
         bool DeleteProductsFromRecipe(ICollection<ProductFromRecipe> productsFromRecipe);
+        int GetOwnerId(int productId);
         bool Save();
     }
 }

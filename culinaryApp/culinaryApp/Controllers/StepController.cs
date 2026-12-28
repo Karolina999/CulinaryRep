@@ -3,6 +3,8 @@ using culinaryApp.Models;
 using culinaryApp.Interfaces;
 using AutoMapper;
 using culinaryApp.Dto;
+using culinaryApp.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace culinaryApp.Controllers
 {
@@ -49,6 +51,7 @@ namespace culinaryApp.Controllers
             return Ok(step);
         }
 
+        [Authorize]
         [HttpPost]
         [ProducesResponseType(204)]
         [ProducesResponseType(400)]
@@ -56,6 +59,9 @@ namespace culinaryApp.Controllers
         {
             if (stepCreate == null)
                 return BadRequest(ModelState);
+
+            if (_recipeRepository.GetRecipe(recipeId)?.OwnerId != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -74,6 +80,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpPut("{stepId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -89,6 +96,9 @@ namespace culinaryApp.Controllers
             if (!_stepRepository.StepExists(stepId))
                 return NotFound();
 
+            if (_stepRepository.GetOwnerId(stepId) != User.GetId())
+                return Forbid();
+
             if (!ModelState.IsValid)
                 return BadRequest();
 
@@ -103,6 +113,7 @@ namespace culinaryApp.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{stepId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -113,6 +124,9 @@ namespace culinaryApp.Controllers
                 return NotFound();
 
             var stepToDelete = _stepRepository.GetStep(stepId);
+
+            if (_stepRepository.GetOwnerId(stepId) != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);

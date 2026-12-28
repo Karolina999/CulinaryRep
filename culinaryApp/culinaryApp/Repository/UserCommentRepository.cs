@@ -41,6 +41,11 @@ namespace culinaryApp.Repository
             return _context.UserComments.OrderBy(x => x.Id).ToList();
         }
 
+        public int GetOwnerId(int userCommentId)
+        {
+            return _context.UserComments.Where(x => x.Id == userCommentId).Select(x => x.UserId).FirstOrDefault();
+        }
+
         public bool Save()
         {
             var saved = _context.SaveChanges();

@@ -12,6 +12,7 @@ namespace culinaryApp.Interfaces
         bool CreatePlannerRecipe(int recipeId, int plannerId, MealTypes mealType);
         bool DeletePlannerRecipe(PlannerRecipe plannerRecipe);
         bool DeletePlannerRecipes(ICollection<PlannerRecipe> plannersRecipes);
+        int GetOwnerId(int plannerRecipeId);
         bool Save();
     }
 }

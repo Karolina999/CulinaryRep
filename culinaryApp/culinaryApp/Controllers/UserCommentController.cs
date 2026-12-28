@@ -4,6 +4,7 @@ using culinaryApp.Interfaces;
 using AutoMapper;
 using culinaryApp.Dto;
 using Microsoft.AspNetCore.Authorization;
+using culinaryApp.Authentication;
 
 namespace culinaryApp.Controllers
 {
@@ -114,6 +115,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpPut("{userCommentId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -129,10 +131,14 @@ namespace culinaryApp.Controllers
             if (!_userCommentRepository.UserCommentExists(userCommentId))
                 return NotFound();
 
+            if (_userCommentRepository.GetOwnerId(userCommentId) != User.GetId())
+                return Forbid();
+
             if (!ModelState.IsValid)
                 return BadRequest();
 
             var userCommentMap = _mapper.Map<UserComment>(updateUserComment);
+            userCommentMap.UserId = User.GetId();
 
             if (!_userCommentRepository.UpdateUserComment(userCommentMap))
             {
@@ -143,6 +149,7 @@ namespace culinaryApp.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{userCommentId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -153,6 +160,9 @@ namespace culinaryApp.Controllers
                 return NotFound();
 
             var userCommentToDelete = _userCommentRepository.GetUserComment(userCommentId);
+
+            if (_userCommentRepository.GetOwnerId(userCommentId) != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);

@@ -72,6 +72,11 @@ namespace culinaryApp.Repository
             return _context.PlannerRecipes.Any(x => x.Id == plannerRecipeId);
         }
 
+        public int GetOwnerId(int plannerRecipeId)
+        {
+            return _context.PlannerRecipes.Where(x => x.Id == plannerRecipeId).Select(x => x.Planner.UserId).FirstOrDefault();
+        }
+
         public bool Save()
         {
             var saved = _context.SaveChanges();

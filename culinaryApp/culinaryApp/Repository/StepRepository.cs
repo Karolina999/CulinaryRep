@@ -47,6 +47,11 @@ namespace culinaryApp.Repository
             return _context.Steps.OrderBy(x => x.Id).ToList();
         }
 
+        public int GetOwnerId(int stepId)
+        {
+            return _context.Steps.Where(x => x.Id == stepId).Select(x => x.Recipe.OwnerId).FirstOrDefault();
+        }
+
         public bool Save()
         {
             var saved = _context.SaveChanges();

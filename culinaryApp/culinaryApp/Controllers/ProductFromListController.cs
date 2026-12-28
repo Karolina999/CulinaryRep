@@ -3,6 +3,8 @@ using culinaryApp.Models;
 using culinaryApp.Interfaces;
 using AutoMapper;
 using culinaryApp.Dto;
+using culinaryApp.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace culinaryApp.Controllers
 {
@@ -51,6 +53,7 @@ namespace culinaryApp.Controllers
             return Ok(product);
         }
 
+        [Authorize]
         [HttpPost]
         [ProducesResponseType(204)]
         [ProducesResponseType(400)]
@@ -58,6 +61,9 @@ namespace culinaryApp.Controllers
         {
             if (productFromListCreate == null)
                 return BadRequest(ModelState);
+
+            if (_shoppingListRepository.GetShoppingList(shoppingListId)?.UserId != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -78,6 +84,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpPost("products")]
         [ProducesResponseType(204)]
         [ProducesResponseType(400)]
@@ -85,6 +92,9 @@ namespace culinaryApp.Controllers
         {
             if (productsFromListCreate == null)
                 return BadRequest(ModelState);
+
+            if (_shoppingListRepository.GetShoppingList(shoppingListId)?.UserId != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -107,6 +117,7 @@ namespace culinaryApp.Controllers
             return Ok("Successfully created");
         }
 
+        [Authorize]
         [HttpPut("{productFromListId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -122,6 +133,9 @@ namespace culinaryApp.Controllers
             if (!_productRepository.ProductExists(productFromListId))
                 return NotFound();
 
+            if (_productRepository.GetOwnerId(productFromListId) != User.GetId())
+                return Forbid();
+
             if (!ModelState.IsValid)
                 return BadRequest();
 
@@ -136,6 +150,7 @@ namespace culinaryApp.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{productFromListId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -146,6 +161,9 @@ namespace culinaryApp.Controllers
                 return NotFound();
 
             var productToDelete = _productRepository.GetProduct(productFromListId);
+
+            if (_productRepository.GetOwnerId(productFromListId) != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -160,6 +178,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpDelete("productsFromList")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -172,6 +191,9 @@ namespace culinaryApp.Controllers
             {
                 if (!_productRepository.ProductExists(productFromListId))
                     return NotFound();
+
+                if (_productRepository.GetOwnerId(productFromListId) != User.GetId())
+                    return Forbid();
 
                 var productToDelete = _productRepository.GetProduct(productFromListId);
                 productsFromListToDelete.Add(productToDelete);

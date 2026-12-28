@@ -3,6 +3,7 @@ using culinaryApp.Models;
 using culinaryApp.Interfaces;
 using AutoMapper;
 using culinaryApp.Dto;
+using Microsoft.AspNetCore.Authorization;
 
 namespace culinaryApp.Controllers
 {
@@ -48,6 +49,7 @@ namespace culinaryApp.Controllers
             return Ok(ingredient);
         }
 
+        [Authorize]
         [HttpPost]
         [ProducesResponseType(204)]
         [ProducesResponseType(400)]
@@ -81,6 +83,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpPut("{ingredientId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -110,6 +113,7 @@ namespace culinaryApp.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{ingredientId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]

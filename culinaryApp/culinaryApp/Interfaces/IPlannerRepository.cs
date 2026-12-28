@@ -17,6 +17,7 @@ namespace culinaryApp.Interfaces
         bool UpdatePlanner(Planner planner);
         bool DeletePlanner(Planner planner);
         bool DeletePlanners(ICollection<Planner> planners);
+        int GetOwnerId(int plannerId);
         bool Save();
     }
 }

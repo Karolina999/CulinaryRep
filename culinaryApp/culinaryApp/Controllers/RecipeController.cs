@@ -209,6 +209,7 @@ namespace culinaryApp.Controllers
             var recipe = _mapper.Map<RecipeDto>(_recipeRepository.GetRecipe(recipeId));
 
             var author = _mapper.Map<UserDto>(_recipeRepository.GetRecipeAuthor(recipe.OwnerId));
+            author.Email = null;
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);

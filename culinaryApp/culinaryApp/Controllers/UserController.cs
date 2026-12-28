@@ -72,18 +72,6 @@ namespace culinaryApp.Controllers
             return Ok(userDto);
         }
 
-        [HttpGet]
-        [ProducesResponseType(200, Type = typeof(IEnumerable<User>))]
-        public IActionResult GetUsers()
-        {
-            var users = _mapper.Map<List<UserDto>>(_userRepository.GetUsers());
-
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            return Ok(users);
-        }
-
         [Authorize]
         [HttpGet("user")]
         [ProducesResponseType(200, Type = typeof(User))]
@@ -219,7 +207,7 @@ namespace culinaryApp.Controllers
                 return StatusCode(500, ModelState);
             }
 
-            return Ok(userMap);
+            return Ok(_mapper.Map<UserDto>(userMap));
 
         }
 
@@ -304,12 +292,16 @@ namespace culinaryApp.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{userId}")]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
         [ProducesResponseType(404)]
         public IActionResult DeleteUser(int userId)
         {
+            if (userId != User.GetId())
+                return Forbid();
+
             if (!_userRepository.UserExists(userId))
                 return NotFound();
 

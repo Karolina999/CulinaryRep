@@ -12,6 +12,7 @@ namespace culinaryApp.Interfaces
         bool UpdateStep(Step step);
         bool DeleteStep(Step step);
         bool DeleteSteps(ICollection<Step> steps);
+        int GetOwnerId(int stepId);
         bool Save();
     }
 }

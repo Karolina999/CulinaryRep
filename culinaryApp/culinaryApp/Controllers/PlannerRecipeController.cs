@@ -3,6 +3,8 @@ using culinaryApp.Models;
 using culinaryApp.Interfaces;
 using AutoMapper;
 using culinaryApp.Dto;
+using culinaryApp.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace culinaryApp.Controllers
 {
@@ -11,11 +13,13 @@ namespace culinaryApp.Controllers
     public class PlannerRecipeController : ControllerBase
     {
         private readonly IPlannerRecipeRepository _plannerRecipeRepository;
+        private readonly IPlannerRepository _plannerRepository;
         private readonly IMapper _mapper;
        
-        public PlannerRecipeController(IPlannerRecipeRepository plannerRecipeRepository, IMapper mapper)
+        public PlannerRecipeController(IPlannerRecipeRepository plannerRecipeRepository, IPlannerRepository plannerRepository, IMapper mapper)
         {
             _plannerRecipeRepository = plannerRecipeRepository;
+            _plannerRepository = plannerRepository;
             _mapper = mapper;
         }
 
@@ -31,11 +35,15 @@ namespace culinaryApp.Controllers
             return Ok(plannersRecipes);
         }
 
+        [Authorize]
         [HttpPost]
         [ProducesResponseType(204)]
         [ProducesResponseType(400)]
         public IActionResult CreateWatchedRecipes([FromQuery] int recipeId, [FromQuery] int plannerId, [FromQuery] MealTypes mealType)
         {
+
+            if (_plannerRepository.GetOwnerId(plannerId) != User.GetId())
+                return Forbid();
 
             var plannerRecipe = _plannerRecipeRepository.GetPlannerRecipes()
                 .Where(x => x.PlannerId == plannerId)
@@ -62,6 +70,7 @@ namespace culinaryApp.Controllers
 
         }
 
+        [Authorize]
         [HttpDelete]
         [ProducesResponseType(400)]
         [ProducesResponseType(204)]
@@ -72,6 +81,9 @@ namespace culinaryApp.Controllers
                 return NotFound();
 
             var plannerRecipeToDelete = _plannerRecipeRepository.GetPlannerRecipe(plannerRecipeId);
+
+            if (_plannerRecipeRepository.GetOwnerId(plannerRecipeId) != User.GetId())
+                return Forbid();
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
